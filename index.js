@@ -41,7 +41,7 @@ async function run() {
 
     app.get('/expenses', async(req, res) => {
         const expense = await expenseCollection.find().toArray();
-        res.json();
+        res.json(expense);
     })
 
     app.post('/expenses', async(req,res) => {
@@ -51,6 +51,32 @@ async function run() {
 
         res.json(result);
     })
+
+    app.patch("/expenses/:id", async (req, res) => {
+        const { id } = req.params;
+        const updateData = req.body;
+
+        const result = await expenseCollection.updateOne(
+            {
+            _id: new ObjectId(id),
+            },
+            {
+            $set: updateData,
+            }
+        );
+
+        res.json(result);
+    });
+
+    app.delete("/expenses/:id", async (req, res) => {
+        const { id } = req.params;
+
+        const result = await expenseCollection.deleteOne({
+            _id: new ObjectId(id),
+        });
+
+        res.json(result);
+    });
 
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
