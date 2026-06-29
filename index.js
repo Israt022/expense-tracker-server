@@ -40,7 +40,23 @@ async function run() {
     const expenseCollection = db.collection("expenses");
 
     app.get('/expenses', async(req, res) => {
-        const expense = await expenseCollection.find().toArray();
+        const { category, from, to } = req.query;
+
+        const query = {};
+
+        // CATEGORY   
+        if (category) {
+          query.category = category;
+        }
+
+        // DATE 
+        if (from && to) {
+          query.date = {
+            $gte: from,
+            $lte: to,
+          };
+        }
+        const expense = await expenseCollection.find(query).toArray();
         res.json(expense);
     })
 
